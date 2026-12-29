@@ -11,20 +11,20 @@ jobs:
       - name: 拉取代码
         uses: actions/checkout@v4
 
-      - name: 安装 Linux 编译依赖
+      - name: 安装依赖与 Theos
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld llvm dpkg-dev fakeroot git curl zip unzip perl
+          sudo apt-get install -y build-essential clang lld llvm dpkg-dev fakeroot git curl zip unzip perl libtinfo5
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          curl -LO https://github.com/theos/sdks/archive/master.zip
+          unzip -q master.zip
+          mv sdks-master/*.sdk $HOME/theos/sdks/
 
-      - name: 安装 Theos
-        uses: waruhachi/theos-action@v2.6.3
-
-      - name: 编译 dylib
-        run: make clean && make FINALPACKAGE=1
-
-      - name: 打包 deb（可选，失败不影响 dylib）
-        continue-on-error: true
-        run: make package FINALPACKAGE=1
+      - name: 编译并打包 deb
+        env:
+          THEOS: /home/runner/theos
+        run: |
+          make clean package FINALPACKAGE=1
 
       - name: 收集产物
         run: |

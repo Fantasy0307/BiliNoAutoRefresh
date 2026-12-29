@@ -14,11 +14,8 @@ jobs:
       - name: 安装依赖与 Theos
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld llvm dpkg-dev fakeroot git curl zip unzip perl libtinfo5
-          git clone --recursive https://github.com/theos/theos.git $HOME/theos
-          curl -LO https://github.com/theos/sdks/archive/master.zip
-          unzip -q master.zip
-          mv sdks-master/*.sdk $HOME/theos/sdks/
+          sudo apt-get install -y build-essential clang lld llvm dpkg-dev fakeroot git curl zip unzip perl libtinfo6 ca-certificates
+          bash -c "$(curl -fsSL https://raw.githubusercontent.com/theos/theos/master/bin/install-theos.sh)"
 
       - name: 编译并打包 deb
         env:
@@ -39,3 +36,4 @@ jobs:
           name: BiliNoAutoRefresh
           path: out/*
           if-no-files-found: error
+  

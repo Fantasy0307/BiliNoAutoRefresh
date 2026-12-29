@@ -6,10 +6,15 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
+
+      - name: 安装 Linux 编译依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang lld llvm dpkg-dev fakeroot git curl zip unzip perl
 
       - name: 安装 Theos
         uses: waruhachi/theos-action@v2.6.3

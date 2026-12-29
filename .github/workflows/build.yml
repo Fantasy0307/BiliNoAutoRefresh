@@ -14,14 +14,13 @@ jobs:
       - name: 安装依赖与 Theos
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential clang lld llvm dpkg-dev fakeroot git curl zip unzip perl libtinfo6 ca-certificates
+          sudo apt-get install -y build-essential clang lld llvm dpkg-dev fakeroot git curl zip unzip perl libtinfo6 ca-certificates xz-utils
           sudo ln -sf /usr/lib/x86_64-linux-gnu/libtinfo.so.6 /usr/lib/x86_64-linux-gnu/libtinfo.so.5
-          git clone --recursive https://github.com/theos/theos.git $HOME/theos
-          curl -L https://github.com/theos/sdks/archive/master.zip -o sdks.zip
-          unzip -q sdks.zip
-          mv sdks-master/*.sdk $HOME/theos/sdks/
+          git clone --depth=1 --recursive https://github.com/theos/theos.git $HOME/theos
+          curl -sL https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz -o sdk.tar.xz
+          tar -xf sdk.tar.xz -C $HOME/theos/sdks/
           mkdir -p $HOME/theos/toolchain/linux/iphone
-          curl -L https://github.com/sbingner/llvm-project/releases/latest/download/linux-ios-arm64e-clang-toolchain.tar.lzma -o toolchain.tar.lzma
+          curl -sL https://github.com/sbingner/llvm-project/releases/latest/download/linux-ios-arm64e-clang-toolchain.tar.lzma -o toolchain.tar.lzma
           tar --lzma -xf toolchain.tar.lzma -C $HOME/theos/toolchain/linux/iphone/ --strip-components=1
 
       - name: 编译并打包 deb

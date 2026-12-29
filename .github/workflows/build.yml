@@ -6,28 +6,20 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: macos-15
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
 
-      - name: 安装依赖与 Theos
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential clang lld llvm dpkg-dev fakeroot git curl zip unzip perl libtinfo5 libxml2 ca-certificates xz-utils
-          git clone --depth=1 --recursive https://github.com/theos/theos.git $HOME/theos
-          curl -sL https://github.com/theos/sdks/releases/latest/download/iPhoneOS16.5.sdk.tar.xz -o sdk.tar.xz
-          tar -xf sdk.tar.xz -C $HOME/theos/sdks/
-          mkdir -p $HOME/theos/toolchain/linux/iphone
-          curl -sL https://github.com/sbingner/llvm-project/releases/latest/download/linux-ios-arm64e-clang-toolchain.tar.lzma -o toolchain.tar.lzma
-          tar --lzma -xf toolchain.tar.lzma -C $HOME/theos/toolchain/linux/iphone/ --strip-components=1
+      - name: 安装 Theos
+        uses: waruhachi/theos-action@v2.6.3
 
-      - name: 编译并打包 deb
-        env:
-          THEOS: /home/runner/theos
-        run: |
-          sed -i 's/-fmodules//g' $HOME/theos/makefiles/common.mk $HOME/theos/makefiles/targets/Linux/iphone.mk 2>/dev/null || true
-          make clean package FINALPACKAGE=1
+      - name: 编译 dylib
+        run: make clean && make FINALPACKAGE=1
+
+      - name: 打包 deb（可选，失败不影响 dylib）
+        continue-on-error: true
+        run: make package FINALPACKAGE=1
 
       - name: 收集产物
         run: |

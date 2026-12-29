@@ -26,7 +26,8 @@ jobs:
         env:
           THEOS: /home/runner/theos
         run: |
-          make clean package FINALPACKAGE=1 ADDITIONAL_CFLAGS="-fno-modules"
+          sed -i 's/-fmodules//g' $HOME/theos/makefiles/common.mk $HOME/theos/makefiles/targets/Linux/iphone.mk 2>/dev/null || true
+          make clean package FINALPACKAGE=1
 
       - name: 收集产物
         run: |
